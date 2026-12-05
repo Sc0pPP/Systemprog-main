@@ -16,8 +16,9 @@ Windows-сборки; macOS-версии (Xcode) исключены через .
 └── DllLab/
     └── DllLabWin/                 — лаба «DLL во время выполнения»
         ├── DllLab.sln             — решение Visual Studio
-        ├── TestFunc/              — DLL с функцией Hello (DynamicLibrary)
-        └── TestDll/               — приложение: LoadLibraryA/GetProcAddress
+        ├── TestFunc/              — DLL: 9 функций, DllMain, экспорт по ординалу (.def)
+        ├── TestDll/               — явная загрузка: LoadLibraryA/GetProcAddress/FreeLibrary
+        └── TestImp/               — неявная (load-time) загрузка через .lib
 ```
 
 ## Как собрать
@@ -40,8 +41,11 @@ Windows-сборки; macOS-версии (Xcode) исключены через .
   через именованный мьютекс (без слипания вывода), child ждёт подтверждения
   чтения ответа (иначе его адресное пространство уничтожается раньше —
   ERROR_PARTIAL_COPY 299).
-- **DllLab** — загрузка DLL в рантайме: LoadLibraryA, GetProcAddress,
-  FreeLibrary; обработка ошибок (нет файла, нет функции).
+- **DllLab** — явная загрузка DLL в рантайме (LoadLibraryA, GetProcAddress,
+  FreeLibrary), вызов функции по ординалу, повторная загрузка и счётчик ссылок,
+  GetModuleHandle; неявная (load-time) загрузка через .lib; DllMain с
+  DisableThreadLibraryCalls; экспорт через .def (@100 NONAME); обработка
+  ошибок (нет файла — 126, нет функции — 127).
 
 ## Примечание про корневые копии
 
